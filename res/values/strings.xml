@@ -29,4 +29,15 @@
     <string name="no_download">The download failed. Try again</string>
     <string name="not_installed">The new version was not installed</string>
     <string name="allow_installs">Allow it, go back, then tap Update again</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="colour">Colour of the car</string>
+    <string name="change">Change</string>
+    <string name="choose">Choose</string>
+    <string name="open">Open</string>
+    <string name="version">Version %s</string>
+    <string name="check">Check for update</string>
+    <string name="checking">Looking for a new version…</string>
+    <string name="newest">You have the newest version</string>
+    <string name="offline">Could not reach the update page. Check the internet and the date</string>
 </resources>

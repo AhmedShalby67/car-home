@@ -50,6 +50,14 @@ final class Updater {
         }
     }
 
+    static String installedName(Context context) {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
     /** Hands the new version to Android, which asks the driver and refuses a damaged file or another signer. */
     static void install(Context context) throws IOException {
         PackageInstaller installer = context.getPackageManager().getPackageInstaller();

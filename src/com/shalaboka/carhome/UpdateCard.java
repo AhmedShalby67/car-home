@@ -34,6 +34,8 @@ final class UpdateCard extends LinearLayout {
     private final Activity screen;
     private final TextView title, notes, install;
     private boolean isOnline;
+    /** The driver pressed the button, so the answer is said also when there is nothing new. */
+    private boolean isAsked;
 
     UpdateCard(Activity screen, Look look) {
         super(screen);
@@ -103,6 +105,17 @@ final class UpdateCard extends LinearLayout {
         install.setEnabled(!isInstalling);
     }
 
+    void checkNow() {
+        hiddenUntil = 0;
+        nextCheck = 0;
+        isAsked = isOnline;
+        say(isOnline ? R.string.checking : R.string.offline);
+    }
+
+    private void say(int text) {
+        Toast.makeText(screen, text, Toast.LENGTH_LONG).show();
+    }
+
     private void check() {
         isChecking = true;
         nextCheck = SystemClock.elapsedRealtime() + RETRY_MS;
@@ -113,10 +126,16 @@ final class UpdateCard extends LinearLayout {
                     found = newer;
                     nextCheck = SystemClock.elapsedRealtime() + CHECK_EVERY_MS;
                     isChecking = false;
+                    if (isAsked && newer == null) say(R.string.newest);
+                    isAsked = false;
                 });
             } catch (IOException | RuntimeException failed) {
                 Log.w("CarHome", "Could not look for a new version", failed);
-                screen.runOnUiThread(() -> isChecking = false);
+                screen.runOnUiThread(() -> {
+                    isChecking = false;
+                    if (isAsked) say(R.string.offline);
+                    isAsked = false;
+                });
             }
         }, "check").start();
     }
@@ -131,7 +150,7 @@ final class UpdateCard extends LinearLayout {
                 Updater.install(screen.getApplicationContext());
             } catch (IOException | RuntimeException failed) {
                 Log.w("CarHome", "Could not download the new version", failed);
-                screen.runOnUiThread(() -> Toast.makeText(screen, R.string.no_download, Toast.LENGTH_LONG).show());
+                screen.runOnUiThread(() -> say(R.string.no_download));
             }
             screen.runOnUiThread(() -> isInstalling = false);
         }, "install").start();
@@ -142,7 +161,7 @@ final class UpdateCard extends LinearLayout {
         if (screen.getPackageManager().canRequestPackageInstalls()) return false;
         try {
             screen.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", screen.getPackageName(), null)));
-            Toast.makeText(screen, R.string.allow_installs, Toast.LENGTH_LONG).show();
+            say(R.string.allow_installs);
             return true;
         } catch (ActivityNotFoundException missing) {
             return false; // Android asks by itself where this screen is left out

@@ -29,4 +29,15 @@
     <string name="no_download">التنزيل ما كملش، جرّب تاني</string>
     <string name="not_installed">النسخة الجديدة ما اتسطّبتش</string>
     <string name="allow_installs">اسمح للتطبيق، ارجع، واضغط تحديث تاني</string>
+    <string name="settings">الإعدادات</string>
+    <string name="language">اللغة</string>
+    <string name="colour">لون العربية</string>
+    <string name="change">غيّر</string>
+    <string name="choose">اختار</string>
+    <string name="open">افتح</string>
+    <string name="version">النسخة %s</string>
+    <string name="check">دوّر على تحديث</string>
+    <string name="checking">بيدوّر على نسخة جديدة…</string>
+    <string name="newest">عندك أحدث نسخة</string>
+    <string name="offline">مش عارف يوصل للتحديثات، راجع النت والتاريخ</string>
 </resources>

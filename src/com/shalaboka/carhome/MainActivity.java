@@ -73,6 +73,7 @@ public final class MainActivity extends Activity implements LocationListener {
     private TextView date;
     private TextView carPlay;
     private AppList appList;
+    private SettingsPanel settings;
     private UpdateCard update;
 
     @Override
@@ -86,17 +87,35 @@ public final class MainActivity extends Activity implements LocationListener {
         look = new Look(this);
         FrameLayout screen = new FrameLayout(this);
         screen.addView(home());
-        appList = new AppList(this, look,
-                look.button(getString(R.string.old_home), tapped -> openOldHome()),
-                look.button(getString(R.string.home_settings), tapped -> openScreen(new Intent(Settings.ACTION_HOME_SETTINGS))),
-                look.button(getString(R.string.other_language), tapped -> {
-                    Language.switchOver(this);
-                    recreate();
-                }),
-                look.button(getString(R.string.close), tapped -> appList.setVisibility(View.GONE)));
+        appList = new AppList(this, look, look.button(getString(R.string.close), tapped -> appList.setVisibility(View.GONE)));
         screen.addView(appList);
+        settings = settingsPanel();
+        screen.addView(settings);
         setContentView(screen);
         if (state == null && !mayLocate()) askLocation();
+    }
+
+    private SettingsPanel settingsPanel() {
+        return new SettingsPanel(this, look)
+                .row(getString(R.string.language), R.string.other_language, () -> {
+                    Language.switchOver(this);
+                    recreate();
+                })
+                .row(getString(R.string.colour), R.string.change, () -> {
+                    nextCar();
+                    closePanels(); // to see it
+                })
+                .row(getString(R.string.home_settings), R.string.choose, () -> openScreen(new Intent(Settings.ACTION_HOME_SETTINGS)))
+                .row(getString(R.string.old_home), R.string.open, this::openOldHome)
+                .row(getString(R.string.version, Updater.installedName(this)), R.string.check, () -> {
+                    update.checkNow();
+                    closePanels(); // the offer shows on the home screen
+                });
+    }
+
+    private void closePanels() {
+        appList.setVisibility(View.GONE);
+        settings.setVisibility(View.GONE);
     }
 
     /** Placed from the corners, so another shape of screen only moves them apart. */
@@ -147,12 +166,14 @@ public final class MainActivity extends Activity implements LocationListener {
         touch.setContentDescription(getString(R.string.car_colour));
         int chosen = Math.floorMod(prefs().getInt(KEY_CAR, 0), Road.CARS.length);
         road.setCar(Road.CARS[chosen]);
-        touch.setOnClickListener(tapped -> {
-            int next = (prefs().getInt(KEY_CAR, 0) + 1) % Road.CARS.length;
-            prefs().edit().putInt(KEY_CAR, next).apply();
-            road.setCar(Road.CARS[next]);
-        });
+        touch.setOnClickListener(tapped -> nextCar());
         return touch;
+    }
+
+    private void nextCar() {
+        int next = Math.floorMod(prefs().getInt(KEY_CAR, 0) + 1, Road.CARS.length);
+        prefs().edit().putInt(KEY_CAR, next).apply();
+        road.setCar(Road.CARS[next]);
     }
 
     private View speedBlock() {
@@ -217,6 +238,9 @@ public final class MainActivity extends Activity implements LocationListener {
         LinearLayout all = shortcutTile(row);
         Look.fill(all, getString(R.string.all_apps), getDrawable(R.drawable.ic_apps));
         all.setOnClickListener(tapped -> appList.show(R.string.all_apps, this::openApp));
+        LinearLayout options = shortcutTile(row);
+        Look.fill(options, getString(R.string.settings), getDrawable(R.drawable.ic_settings));
+        options.setOnClickListener(tapped -> settings.setVisibility(View.VISIBLE));
         return row;
     }
 
@@ -265,13 +289,13 @@ public final class MainActivity extends Activity implements LocationListener {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        appList.setVisibility(View.GONE);
+        closePanels();
     }
 
     /** Never leaves: there is nothing behind a home screen. */
     @Override
     public void onBackPressed() {
-        appList.setVisibility(View.GONE);
+        closePanels();
     }
 
     private void tick() {
