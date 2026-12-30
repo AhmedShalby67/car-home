@@ -2,6 +2,7 @@ package com.shalaboka.carhome;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -18,9 +19,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.text.InputFilter;
+import android.text.InputType;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.LinearLayout.LayoutParams;
@@ -42,7 +48,7 @@ import java.util.concurrent.Executors;
 public final class MainActivity extends Activity implements LocationListener {
     static final String PREFS = "home";
     private static final String DIPLAY = "com.shihab.diplay";
-    private static final String KEY_PLACE = "place", KEY_CAR = "car", KEY_LAT = "lat", KEY_LON = "lon";
+    private static final String KEY_PLACE = "place", KEY_CAR = "car", KEY_CODE = "plateCode", KEY_NUMBER = "plateNumber", KEY_LAT = "lat", KEY_LON = "lon";
     /** Abu Dhabi, until the first position. */
     private static final float FIRST_LAT = 24.45f, FIRST_LON = 54.4f;
     /** Sent by Speed Limit with every position: the limit of this road and the trip, never where the car is. */
@@ -105,12 +111,50 @@ public final class MainActivity extends Activity implements LocationListener {
                     nextCar();
                     closePanels(); // to see it
                 })
+                .row(getString(R.string.plate), R.string.write, this::askPlate)
                 .row(getString(R.string.home_settings), R.string.choose, () -> openScreen(new Intent(Settings.ACTION_HOME_SETTINGS)))
                 .row(getString(R.string.old_home), R.string.open, this::openOldHome)
                 .row(getString(R.string.version, Updater.installedName(this)), R.string.check, () -> {
                     update.checkNow();
                     closePanels(); // the offer shows on the home screen
                 });
+    }
+
+    private void showPlate() {
+        road.setPlate(new Plate(prefs().getString(KEY_CODE, ""), prefs().getString(KEY_NUMBER, "")));
+    }
+
+    /** An empty number takes the plate off. */
+    private void askPlate() {
+        EditText code = plateField(R.string.plate_code, 2, KEY_CODE), number = plateField(R.string.plate_number, 5, KEY_NUMBER);
+        LinearLayout fields = new LinearLayout(this);
+        fields.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); // as on the plate
+        fields.setPadding(look.px(40), look.px(16), look.px(40), 0);
+        fields.addView(code, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        fields.addView(number, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 2));
+        AlertDialog asked = new AlertDialog.Builder(this).setTitle(R.string.plate_title).setView(fields)
+                .setNegativeButton(R.string.close, null)
+                .setPositiveButton(R.string.save, (dialog, which) -> {
+                    prefs().edit().putString(KEY_CODE, code.getText().toString())
+                            .putString(KEY_NUMBER, number.getText().toString()).apply();
+                    showPlate();
+                    closePanels(); // to see it
+                }).show();
+        asked.getWindow().setGravity(Gravity.TOP); // Save stays above the keyboard
+        for (int button : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE}) {
+            asked.getButton(button).setTextSize(TypedValue.COMPLEX_UNIT_PX, look.px(28)); // to hit in a car
+        }
+    }
+
+    private EditText plateField(int hint, int longest, String key) {
+        EditText field = new EditText(this);
+        field.setHint(hint);
+        field.setTextSize(TypedValue.COMPLEX_UNIT_PX, look.px(40));
+        field.setInputType(InputType.TYPE_CLASS_NUMBER);
+        field.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI); // both fields stay visible
+        field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(longest)});
+        field.setText(prefs().getString(key, ""));
+        return field;
     }
 
     private void closePanels() {
@@ -166,6 +210,7 @@ public final class MainActivity extends Activity implements LocationListener {
         touch.setContentDescription(getString(R.string.car_colour));
         int chosen = Math.floorMod(prefs().getInt(KEY_CAR, 0), Road.CARS.length);
         road.setCar(Road.CARS[chosen]);
+        showPlate();
         touch.setOnClickListener(tapped -> nextCar());
         return touch;
     }
@@ -203,7 +248,7 @@ public final class MainActivity extends Activity implements LocationListener {
         clock.setTextLocale(Locale.ENGLISH);
         clock.setTextColor(Look.TEXT);
         clock.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        clock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, look.px(76));
+        clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, look.px(76));
         clock.setIncludeFontPadding(false);
         look.shade(clock);
         return clock;

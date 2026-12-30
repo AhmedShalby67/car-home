@@ -40,4 +40,10 @@
     <string name="checking">بيدوّر على نسخة جديدة…</string>
     <string name="newest">عندك أحدث نسخة</string>
     <string name="offline">مش عارف يوصل للتحديثات، راجع النت والتاريخ</string>
+    <string name="plate">رقم اللوحة (الشارقة)</string>
+    <string name="write">اكتب</string>
+    <string name="plate_title">رقم اللوحة، بيفضل على الشاشة دي بس</string>
+    <string name="plate_code">الكود</string>
+    <string name="plate_number">الرقم</string>
+    <string name="save">حفظ</string>
 </resources>

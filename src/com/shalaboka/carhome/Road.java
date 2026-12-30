@@ -36,6 +36,7 @@ final class Road extends View {
     private final Horizon horizon;
     private final Path shape = new Path();
     private Bitmap car;
+    private Plate plate = new Plate("", "");
     private int speed;
     private float heading;
     private float bend;
@@ -56,6 +57,11 @@ final class Road extends View {
 
     void setCar(int drawable) {
         car = BitmapFactory.decodeResource(getResources(), drawable);
+        invalidate();
+    }
+
+    void setPlate(Plate newPlate) {
+        plate = newPlate;
         invalidate();
     }
 
@@ -119,6 +125,7 @@ final class Road extends View {
         canvas.save();
         canvas.rotate(-bend * LEAN_DEGREES, CENTRE, CAR.bottom);
         if (car != null) canvas.drawBitmap(car, null, CAR, picture);
+        if (!plate.isEmpty()) plate.draw(canvas, CENTRE, 451, 180);
         boolean isBraking = now < brakeUntil;
         if (isBraking) {
             lamp(canvas, -142);

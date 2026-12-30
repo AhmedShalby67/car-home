@@ -9,7 +9,7 @@ A home screen for an Android head unit: your car on the road, with its speed and
 - CarPlay (through [DiPlay](https://github.com/shihabal3amri/DiPlay)), three shortcuts and all apps are one tap away.
 - With [Speed Limit](https://github.com/AhmedShalby67/speed-limit-uae) installed, it also shows the limit of the road and the length of the trip.
 - When the head unit is online and a newer version is here, it offers to update.
-- **Settings** has the language, the colour of the car, the default home and the version.
+- **Settings** has the language, the colour of the car, its Sharjah number plate, the default home and the version. The plate is typed on the head unit and stays there.
 
 ## Install
 

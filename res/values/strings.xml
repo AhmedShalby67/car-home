@@ -40,4 +40,10 @@
     <string name="checking">Looking for a new version…</string>
     <string name="newest">You have the newest version</string>
     <string name="offline">Could not reach the update page. Check the internet and the date</string>
+    <string name="plate">Number plate (Sharjah)</string>
+    <string name="write">Write</string>
+    <string name="plate_title">Number plate. It stays on this screen only</string>
+    <string name="plate_code">Code</string>
+    <string name="plate_number">Number</string>
+    <string name="save">Save</string>
 </resources>
