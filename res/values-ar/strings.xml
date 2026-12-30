@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">شاشة العربية</string>
+    <string name="unit">كم/س</string>
+    <string name="gps_waiting">في انتظار إشارة GPS</string>
+    <string name="gps_off">اضغط لتشغيل الموقع</string>
+    <string name="allow_location">اضغط للسماح بالموقع</string>
+    <string name="speed_is">السرعة %d كيلومتر في الساعة</string>
+    <string name="carplay">CarPlay</string>
+    <string name="carplay_missing">DiPlay مش متسطّب</string>
+    <string name="all_apps">كل التطبيقات</string>
+    <string name="add">أضف تطبيق</string>
+    <string name="pick">اختار تطبيق للمكان ده</string>
+    <string name="old_home">الشاشة الأصلية</string>
+    <string name="home_settings">الشاشة الأساسية</string>
+    <string name="other_language">English</string>
+    <string name="close">رجوع</string>
+    <string name="cannot_open">التطبيق ده مش بيفتح</string>
+    <string name="limit_is">حد السرعة %d</string>
+    <string name="car_colour">العربية، اضغط لتغيير لونها</string>
+    <string name="this_trip">الرحلة دي</string>
+    <string name="trip_km">%s كم</string>
+    <string name="trip_time">%1$s، متوسط %2$s</string>
+    <string name="minutes">%s دقيقة</string>
+    <string name="update_ready">نسخة %s جاهزة</string>
+    <string name="update">تحديث</string>
+    <string name="later">بعدين</string>
+    <string name="downloading">بينزّل…</string>
+    <string name="no_download">التنزيل ما كملش، جرّب تاني</string>
+    <string name="not_installed">النسخة الجديدة ما اتسطّبتش</string>
+    <string name="allow_installs">اسمح للتطبيق، ارجع، واضغط تحديث تاني</string>
+</resources>

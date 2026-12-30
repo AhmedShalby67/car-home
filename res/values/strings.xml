@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car Home</string>
+    <string name="unit">km/h</string>
+    <string name="gps_waiting">Waiting for GPS</string>
+    <string name="gps_off">Tap to turn on location</string>
+    <string name="allow_location">Tap to allow location</string>
+    <string name="speed_is">Speed %d kilometres per hour</string>
+    <string name="carplay">CarPlay</string>
+    <string name="carplay_missing">DiPlay is not installed</string>
+    <string name="all_apps">All apps</string>
+    <string name="add">Add app</string>
+    <string name="pick">Choose an app for this place</string>
+    <string name="old_home">Factory home</string>
+    <string name="home_settings">Default home</string>
+    <string name="other_language">العربية</string>
+    <string name="close">Back</string>
+    <string name="cannot_open">This app does not open</string>
+    <string name="limit_is">Speed limit %d</string>
+    <string name="car_colour">Car. Tap to change its colour</string>
+    <string name="this_trip">This trip</string>
+    <string name="trip_km">%s km</string>
+    <string name="trip_time">%1$s, average %2$s</string>
+    <string name="minutes">%s min</string>
+    <string name="update_ready">Version %s is ready</string>
+    <string name="update">Update</string>
+    <string name="later">Later</string>
+    <string name="downloading">Downloading…</string>
+    <string name="no_download">The download failed. Try again</string>
+    <string name="not_installed">The new version was not installed</string>
+    <string name="allow_installs">Allow it, go back, then tap Update again</string>
+</resources>

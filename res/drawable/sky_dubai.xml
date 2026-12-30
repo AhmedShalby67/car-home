@@ -1,0 +1,5 @@
+<!-- Made by tools/build_skylines.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="640dp" android:height="150dp" android:viewportWidth="640" android:viewportHeight="150">
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.5" android:pathData="M60 150v-38h20v38zM84 150v-54h16v54zM104 150v-34h24v34zM206 150v-58h18v58zM228 150v-44h14v44zM346 150v-60h16v60zM366 150v-44h22v44zM392 150v-70h14v70zM410 150v-50h20v50zM502 150v-46h20v46zM526 150v-64h16v64zM546 150v-36h26v36zM576 150v-28h16v28z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="1" android:pathData="M298 150V112l3-3V88l4-4V64l4-4V42l3-3V24l2.5-3V-0h1.6V21l2.5 3v15l3 3v18l4 4v20l4 4v21l3 3v38zM150 150C148 112 155 78 176 50V44h2v6C190 80 194 112 192 150zM171 62h-9l3-4h7zM246 150V70l14-20v100zM264 150V60l14-20v110zM440 150V66h42v84h-7V77h-28v73zM120 150v-26h16v26zM284 150v-34h12v34zM332 150v-38h14v38zM426 150v-28h10v28zM490 150v-24h10v24z" />
+</vector>
