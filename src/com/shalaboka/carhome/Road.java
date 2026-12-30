@@ -1,8 +1,6 @@
 package com.shalaboka.carhome;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -16,9 +14,8 @@ import android.view.View;
 
 /** The car seen from behind, on a road that passes at the speed of the car. Drawn as 1280x720 and scaled. */
 final class Road extends View {
-    static final int[] CARS = {R.drawable.car_red, R.drawable.car_white, R.drawable.car_silver, R.drawable.car_black, R.drawable.car_blue};
     /** Where the car is, for the touch area over it. */
-    static final RectF CAR = new RectF(420, 250, 860, 610);
+    static final RectF CAR = new RectF(393, 217, 887, 587);
 
     private static final float CENTRE = 640, HORIZON = 98, TOP = Horizon.GROUND, BOTTOM = 720, HALF_WIDTH = 0.594f;
     /** Depth is 1 at the bottom of the screen; one unit is about 4 m. */
@@ -33,9 +30,11 @@ final class Road extends View {
     private final Paint road = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint moving = new Paint(Paint.ANTI_ALIAS_FLAG), picture = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint brake = new Paint(Paint.ANTI_ALIAS_FLAG), beam = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final float[] corners = new float[8];
     private final Horizon horizon;
     private final Path shape = new Path();
-    private Bitmap car;
+    private Car car;
     private Plate plate = new Plate("", "");
     private int speed;
     private float heading;
@@ -52,11 +51,12 @@ final class Road extends View {
         road.setShader(new LinearGradient(0, TOP, 0, BOTTOM, new int[]{0x001F303C, Color.rgb(33, 51, 63), Color.rgb(23, 38, 48)},
                 new float[]{0, 0.35f, 1}, Shader.TileMode.CLAMP));
         edge.setShader(new LinearGradient(0, TOP, 0, BOTTOM, 0x0049C7FF, Look.GLOW, Shader.TileMode.CLAMP));
-        brake.setShader(new RadialGradient(0, 0, 80, 0xDDFF3B30, 0x00FF3B30, Shader.TileMode.CLAMP));
+        shadow.setShader(new RadialGradient(0, 0, 100, new int[]{0xE0000000, 0xC0000000, 0x00000000}, new float[]{0, 0.55f, 1}, Shader.TileMode.CLAMP));
+        brake.setShader(new RadialGradient(0, 0, 70, 0xDDFF3B30, 0x00FF3B30, Shader.TileMode.CLAMP));
     }
 
-    void setCar(int drawable) {
-        car = BitmapFactory.decodeResource(getResources(), drawable);
+    void setCar(Car newCar) {
+        car = newCar;
         invalidate();
     }
 
@@ -122,24 +122,43 @@ final class Road extends View {
         beam.setAlpha(Math.round(255 * horizon.darkness()));
         strip(canvas, -0.8f, 0.8f, FAR, 1.9f, beam);
 
-        canvas.save();
-        canvas.rotate(-bend * LEAN_DEGREES, CENTRE, CAR.bottom);
-        if (car != null) canvas.drawBitmap(car, null, CAR, picture);
-        if (!plate.isEmpty()) plate.draw(canvas, CENTRE, 451, 180);
         boolean isBraking = now < brakeUntil;
-        if (isBraking) {
-            lamp(canvas, -142);
-            lamp(canvas, 142);
-        }
-        canvas.restore();
+        if (car != null) drawCar(canvas, isBraking);
         if (speed > 0 || isBraking || bend != wantedBend || horizon.isFading()) postInvalidateDelayed(FRAME_MS);
     }
 
-    private void lamp(Canvas canvas, float side) {
+    private void drawCar(Canvas canvas, boolean isBraking) {
         canvas.save();
-        canvas.translate(CENTRE + side, 422);
-        canvas.drawCircle(0, 0, 80, brake);
+        canvas.translate(CENTRE, 548);
+        canvas.scale(2.15f, 0.3f);
+        canvas.drawCircle(0, 0, 100, shadow);
         canvas.restore();
+
+        int frame = Car.frame(bend);
+        float[] spots = car.spots[frame];
+        canvas.save();
+        canvas.rotate(-bend * LEAN_DEGREES, CENTRE, CAR.bottom);
+        canvas.drawBitmap(car.frames[frame], null, CAR, picture);
+        for (int i = 0; i < corners.length; i += 2) {
+            corners[i] = onCarX(spots[Car.PLATE + i]);
+            corners[i + 1] = onCarY(spots[Car.PLATE + i + 1]);
+        }
+        if (!plate.isEmpty()) plate.draw(canvas, corners);
+        for (int i = Car.LAMPS; isBraking && i < Car.SPOTS; i += 2) {
+            canvas.save();
+            canvas.translate(onCarX(spots[i]), onCarY(spots[i + 1]));
+            canvas.drawCircle(0, 0, 70, brake);
+            canvas.restore();
+        }
+        canvas.restore();
+    }
+
+    private static float onCarX(float part) {
+        return CAR.left + part * CAR.width();
+    }
+
+    private static float onCarY(float part) {
+        return CAR.top + part * CAR.height();
     }
 
     /** A piece of road from one depth to another, between two sides (-1 and 1 are the edges of the lane). */

@@ -35,6 +35,13 @@ final class SettingsPanel extends LinearLayout {
         setVisibility(GONE);
     }
 
+    SettingsPanel note(String text) {
+        TextView note = look.text(text, 18, Look.MUTED, false);
+        note.setPadding(0, look.px(22), 0, 0);
+        rows.addView(note);
+        return this;
+    }
+
     SettingsPanel row(String name, int button, Runnable action) {
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);

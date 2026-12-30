@@ -7,3 +7,4 @@ designs/
 .keystore-pass
 __pycache__/
 .DS_Store
+model/
