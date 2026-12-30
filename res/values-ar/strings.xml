@@ -13,7 +13,6 @@
     <string name="pick">اختار تطبيق للمكان ده</string>
     <string name="old_home">الشاشة الأصلية</string>
     <string name="home_settings">الشاشة الأساسية</string>
-    <string name="other_language">English</string>
     <string name="close">رجوع</string>
     <string name="cannot_open">التطبيق ده مش بيفتح</string>
     <string name="limit_is">حد السرعة %d</string>
@@ -32,8 +31,6 @@
     <string name="settings">الإعدادات</string>
     <string name="language">اللغة</string>
     <string name="colour">لون العربية</string>
-    <string name="choose">اختار</string>
-    <string name="open">افتح</string>
     <string name="version">النسخة %s</string>
     <string name="check">دوّر على تحديث</string>
     <string name="checking">بيدوّر على نسخة جديدة…</string>
@@ -46,4 +43,6 @@
     <string name="plate_number">الرقم</string>
     <string name="save">حفظ</string>
     <string name="credit">موديل العربية: “2012 Kia Picanto” من tonielpro520 على Sketchfab، ترخيص CC BY 4.0. الحدود © OpenStreetMap</string>
+    <string name="home_hint">اللي بيفتح لما تضغط زرار Home</string>
+    <string name="old_home_hint">شاشة المصنع القديمة</string>
 </resources>

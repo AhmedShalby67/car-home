@@ -19,13 +19,17 @@ final class Language {
     }
 
     static void switchOver(Context context) {
-        String other = now(context).equals(ARABIC) ? ENGLISH : ARABIC;
+        String other = isArabic(context) ? ENGLISH : ARABIC;
         context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE).edit().putString(KEY, other).commit();
     }
 
     /** With 0-9 in both, and the Egyptian names of the months. */
     static Locale locale(Context context) {
-        return Locale.forLanguageTag(now(context).equals(ARABIC) ? "ar-EG-u-nu-latn" : "en-GB");
+        return Locale.forLanguageTag(isArabic(context) ? "ar-EG-u-nu-latn" : "en-GB");
+    }
+
+    static boolean isArabic(Context context) {
+        return now(context).equals(ARABIC);
     }
 
     private static String now(Context context) {

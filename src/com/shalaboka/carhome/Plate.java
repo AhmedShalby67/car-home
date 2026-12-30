@@ -35,6 +35,11 @@ final class Plate {
         return number.isEmpty();
     }
 
+    /** Null when empty. */
+    Bitmap picture() {
+        return picture;
+    }
+
     /** On the car, between four corners from the top left, clockwise. */
     void draw(Canvas canvas, float[] corners) {
         place.setPolyToPoly(FLAT, 0, corners, 0, 4);

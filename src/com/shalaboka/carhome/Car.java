@@ -3,7 +3,10 @@ package com.shalaboka.carhome;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,8 +26,16 @@ final class Car {
     final Bitmap[] frames = new Bitmap[FRAMES];
     final float[][] spots = new float[FRAMES][SPOTS];
 
+    private final Paint picture = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final float[] corners = new float[LAMPS - PLATE];
+
     /** Slow: never on the main thread. */
     Car(AssetManager assets, int colour) throws IOException {
+        this(assets, colour, 0, FRAMES - 1);
+    }
+
+    /** With only some of the pictures, to have them sooner. */
+    Car(AssetManager assets, int colour, int first, int last) throws IOException {
         this.colour = colour;
         try (BufferedReader lines = new BufferedReader(new InputStreamReader(assets.open("car/spots.txt"), StandardCharsets.US_ASCII))) {
             for (float[] spot : spots) {
@@ -33,21 +44,32 @@ final class Car {
             }
         }
         int[] base = null, paint = null;
-        for (int i = 0; i < FRAMES; i++) {
-            Bitmap picture = read(assets, "car/base_" + i + ".webp"), light = read(assets, "car/paint_" + i + ".webp");
-            int width = picture.getWidth(), height = picture.getHeight();
+        for (int i = first; i <= last; i++) {
+            Bitmap frame = read(assets, "car/base_" + i + ".webp"), light = read(assets, "car/paint_" + i + ".webp");
+            int width = frame.getWidth(), height = frame.getHeight();
             if (base == null) {
                 base = new int[width * height];
                 paint = new int[width * height];
             }
-            picture.getPixels(base, 0, width, 0, 0, width, height);
+            frame.getPixels(base, 0, width, 0, 0, width, height);
             light.getPixels(paint, 0, width, 0, 0, width, height);
             light.recycle();
             for (int at = 0; at < base.length; at++) base[at] = mix(base[at], colour, paint[at] & 0xFF);
-            picture.setPixels(base, 0, width, 0, 0, width, height);
-            picture.prepareToDraw();
-            frames[i] = picture;
+            frame.setPixels(base, 0, width, 0, 0, width, height);
+            frame.prepareToDraw();
+            frames[i] = frame;
         }
+    }
+
+    /** With its plate, in a box of the shape of the pictures. */
+    void draw(Canvas canvas, int frame, RectF box, Plate plate) {
+        canvas.drawBitmap(frames[frame], null, box, picture);
+        if (plate.isEmpty()) return;
+        for (int i = 0; i < corners.length; i += 2) {
+            corners[i] = box.left + spots[frame][PLATE + i] * box.width();
+            corners[i + 1] = box.top + spots[frame][PLATE + i + 1] * box.height();
+        }
+        plate.draw(canvas, corners);
     }
 
     /** The picture for a bend of the road, from -1 (left) to 1 (right). */

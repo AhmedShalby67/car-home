@@ -13,7 +13,6 @@
     <string name="pick">Choose an app for this place</string>
     <string name="old_home">Factory home</string>
     <string name="home_settings">Default home</string>
-    <string name="other_language">العربية</string>
     <string name="close">Back</string>
     <string name="cannot_open">This app does not open</string>
     <string name="limit_is">Speed limit %d</string>
@@ -32,8 +31,6 @@
     <string name="settings">Settings</string>
     <string name="language">Language</string>
     <string name="colour">Colour of the car</string>
-    <string name="choose">Choose</string>
-    <string name="open">Open</string>
     <string name="version">Version %s</string>
     <string name="check">Check for update</string>
     <string name="checking">Looking for a new version…</string>
@@ -46,4 +43,6 @@
     <string name="plate_number">Number</string>
     <string name="save">Save</string>
     <string name="credit">3D car: “2012 Kia Picanto” by tonielpro520, Sketchfab, CC BY 4.0. Borders © OpenStreetMap</string>
+    <string name="home_hint">What the Home key opens</string>
+    <string name="old_home_hint">The screen your car came with</string>
 </resources>

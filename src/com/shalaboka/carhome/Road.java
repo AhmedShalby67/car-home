@@ -28,10 +28,9 @@ final class Road extends View {
     private static final int CURVE_STEPS = 16;
 
     private final Paint road = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint moving = new Paint(Paint.ANTI_ALIAS_FLAG), picture = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint moving = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint brake = new Paint(Paint.ANTI_ALIAS_FLAG), beam = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final float[] corners = new float[8];
     private final Horizon horizon;
     private final Path shape = new Path();
     private Car car;
@@ -138,27 +137,14 @@ final class Road extends View {
         float[] spots = car.spots[frame];
         canvas.save();
         canvas.rotate(-bend * LEAN_DEGREES, CENTRE, CAR.bottom);
-        canvas.drawBitmap(car.frames[frame], null, CAR, picture);
-        for (int i = 0; i < corners.length; i += 2) {
-            corners[i] = onCarX(spots[Car.PLATE + i]);
-            corners[i + 1] = onCarY(spots[Car.PLATE + i + 1]);
-        }
-        if (!plate.isEmpty()) plate.draw(canvas, corners);
+        car.draw(canvas, frame, CAR, plate);
         for (int i = Car.LAMPS; isBraking && i < Car.SPOTS; i += 2) {
             canvas.save();
-            canvas.translate(onCarX(spots[i]), onCarY(spots[i + 1]));
+            canvas.translate(CAR.left + spots[i] * CAR.width(), CAR.top + spots[i + 1] * CAR.height());
             canvas.drawCircle(0, 0, 70, brake);
             canvas.restore();
         }
         canvas.restore();
-    }
-
-    private static float onCarX(float part) {
-        return CAR.left + part * CAR.width();
-    }
-
-    private static float onCarY(float part) {
-        return CAR.top + part * CAR.height();
     }
 
     /** A piece of road from one depth to another, between two sides (-1 and 1 are the edges of the lane). */

@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.InsetDrawable;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -28,7 +29,6 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.LinearLayout.LayoutParams;
 import android.widget.TextClock;
@@ -49,7 +49,7 @@ import java.util.concurrent.Executors;
 public final class MainActivity extends Activity implements LocationListener {
     static final String PREFS = "home";
     private static final String DIPLAY = "com.shihab.diplay";
-    private static final String KEY_PLACE = "place", KEY_COLOUR = "colour", KEY_CODE = "plateCode", KEY_NUMBER = "plateNumber", KEY_LAT = "lat", KEY_LON = "lon";
+    private static final String KEY_PLACE = "place", KEY_COLOUR = "colour", KEY_CODE = "plateCode", KEY_NUMBER = "plateNumber", KEY_LAT = "lat", KEY_LON = "lon", KEY_SETTINGS = "settings";
     /** Abu Dhabi, until the first position. */
     private static final float FIRST_LAT = 24.45f, FIRST_LON = 54.4f;
     /** Sent by Speed Limit with every position: the limit of this road and the trip, never where the car is. */
@@ -95,34 +95,58 @@ public final class MainActivity extends Activity implements LocationListener {
         super.onCreate(state);
         look = new Look(this);
         FrameLayout screen = new FrameLayout(this);
+        settings = settingsPanel();
         screen.addView(home());
         appList = new AppList(this, look, look.button(getString(R.string.close), tapped -> appList.setVisibility(View.GONE)));
         screen.addView(appList);
-        settings = settingsPanel();
         screen.addView(settings);
         setContentView(screen);
+        if (state != null && state.getBoolean(KEY_SETTINGS)) settings.setVisibility(View.VISIBLE); // after a change of language
         if (state == null && !mayLocate()) askLocation();
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean(KEY_SETTINGS, settings.getVisibility() == View.VISIBLE);
+    }
+
     private SettingsPanel settingsPanel() {
-        return new SettingsPanel(this, look)
-                .row(getString(R.string.language), R.string.other_language, () -> {
-                    Language.switchOver(this);
-                    recreate();
-                })
-                .row(getString(R.string.colour), R.string.choose, this::askColour)
-                .row(getString(R.string.plate), R.string.write, this::askPlate)
-                .row(getString(R.string.home_settings), R.string.choose, () -> openScreen(new Intent(Settings.ACTION_HOME_SETTINGS)))
-                .row(getString(R.string.old_home), R.string.open, this::openOldHome)
-                .row(getString(R.string.version, Updater.installedName(this)), R.string.check, () -> {
-                    update.checkNow();
-                    closePanels(); // the offer shows on the home screen
-                })
-                .note(getString(R.string.credit));
+        return new SettingsPanel(this, look, new SettingsPanel.Actions() {
+            @Override public void switchLanguage() {
+                Language.switchOver(MainActivity.this);
+                recreate();
+            }
+
+            @Override public void paint(int colour) {
+                prefs().edit().putInt(KEY_COLOUR, colour).apply();
+                preview(colour);
+                showCar();
+            }
+
+            @Override public void askPlate() {
+                MainActivity.this.askPlate();
+            }
+
+            @Override public void chooseHome() {
+                openScreen(new Intent(Settings.ACTION_HOME_SETTINGS));
+            }
+
+            @Override public void openOldHome() {
+                MainActivity.this.openOldHome();
+            }
+
+            @Override public void checkUpdate() {
+                update.checkNow();
+                closePanels(); // the offer shows on the home screen
+            }
+        });
     }
 
     private void showPlate() {
-        road.setPlate(new Plate(prefs().getString(KEY_CODE, ""), prefs().getString(KEY_NUMBER, "")));
+        Plate plate = new Plate(prefs().getString(KEY_CODE, ""), prefs().getString(KEY_NUMBER, ""));
+        road.setPlate(plate);
+        settings.setPlate(plate);
     }
 
     /** An empty number takes the plate off. */
@@ -139,8 +163,8 @@ public final class MainActivity extends Activity implements LocationListener {
                     prefs().edit().putString(KEY_CODE, code.getText().toString())
                             .putString(KEY_NUMBER, number.getText().toString()).apply();
                     showPlate();
-                    closePanels(); // to see it
                 }).show();
+        asked.getWindow().setBackgroundDrawable(new InsetDrawable(look.plate(Look.RAISED, 28), look.px(20)));
         asked.getWindow().setGravity(Gravity.TOP); // Save stays above the keyboard
         for (int button : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE}) {
             asked.getButton(button).setTextSize(TypedValue.COMPLEX_UNIT_PX, look.px(28)); // to hit in a car
@@ -205,26 +229,37 @@ public final class MainActivity extends Activity implements LocationListener {
         return params;
     }
 
-    /** A tap on the car changes its colour. */
+    /** A tap on the car opens its colours. */
     private View carTouch() {
         View touch = new View(this);
         touch.setContentDescription(getString(R.string.car_colour));
         showCar();
         showPlate();
-        touch.setOnClickListener(tapped -> askColour());
+        touch.setOnClickListener(tapped -> settings.open());
         return touch;
     }
 
+    private int colour() {
+        return prefs().getInt(KEY_COLOUR, Car.COLOURS[0]);
+    }
+
     private void showCar() {
-        int colour = prefs().getInt(KEY_COLOUR, Car.COLOURS[0]);
+        int colour = colour();
+        settings.setColour(colour);
         if (car != null) road.setCar(car); // until the new colour is ready
-        if (car != null && car.colour == colour) return;
+        if (car != null && car.colour == colour) {
+            settings.setCar(car);
+            return;
+        }
         background.execute(() -> {
+            if (colour != colour()) return; // another colour was tapped meanwhile
             try {
                 Car painted = new Car(getAssets(), colour);
                 main.post(() -> {
+                    if (colour != colour()) return;
                     car = painted;
                     road.setCar(painted);
+                    settings.setCar(painted);
                 });
             } catch (IOException | RuntimeException broken) {
                 Log.e("CarHome", "No pictures of the car", broken);
@@ -232,33 +267,18 @@ public final class MainActivity extends Activity implements LocationListener {
         });
     }
 
-    private void askColour() {
-        int chosen = prefs().getInt(KEY_COLOUR, Car.COLOURS[0]), columns = 5;
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(columns);
-        grid.setPadding(look.px(24), look.px(20), look.px(24), 0);
-        AlertDialog asked = new AlertDialog.Builder(this).setTitle(R.string.colour).setView(grid)
-                .setNegativeButton(R.string.close, null).create();
-        for (int colour : Car.COLOURS) {
-            TextView swatch = look.text(colour == chosen ? "✓" : "", 44, Car.isLight(colour) ? Look.INK : Look.TEXT, true);
-            swatch.setGravity(Gravity.CENTER);
-            swatch.setBackground(look.pressable(colour, 20));
-            swatch.setContentDescription(getString(R.string.colour) + " " + (grid.getChildCount() + 1));
-            swatch.setOnClickListener(tapped -> {
-                prefs().edit().putInt(KEY_COLOUR, colour).apply();
-                showCar();
-                asked.dismiss();
-                closePanels(); // to see it
-            });
-            GridLayout.LayoutParams size = new GridLayout.LayoutParams();
-            size.width = look.px(104);
-            size.height = look.px(88);
-            size.setMargins(look.px(8), look.px(8), look.px(8), look.px(8));
-            grid.addView(swatch, size);
-        }
-        asked.show();
-        asked.getWindow().setLayout(look.px(680), LayoutParams.WRAP_CONTENT);
-        asked.getButton(AlertDialog.BUTTON_NEGATIVE).setTextSize(TypedValue.COMPLEX_UNIT_PX, look.px(28));
+    /** The one picture of the settings, at once; the turns of the road follow. */
+    private void preview(int colour) {
+        new Thread(() -> {
+            try {
+                Car painted = new Car(getAssets(), colour, CarStage.FRAME, CarStage.FRAME);
+                main.post(() -> {
+                    if (colour == colour()) settings.setCar(painted);
+                });
+            } catch (IOException | RuntimeException broken) {
+                Log.e("CarHome", "No picture of the car", broken);
+            }
+        }, "preview").start();
     }
 
     private View speedBlock() {
@@ -325,7 +345,7 @@ public final class MainActivity extends Activity implements LocationListener {
         all.setOnClickListener(tapped -> appList.show(R.string.all_apps, this::openApp));
         LinearLayout options = shortcutTile(row);
         Look.fill(options, getString(R.string.settings), getDrawable(R.drawable.ic_settings));
-        options.setOnClickListener(tapped -> settings.setVisibility(View.VISIBLE));
+        options.setOnClickListener(tapped -> settings.open());
         return row;
     }
 
